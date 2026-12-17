@@ -20,10 +20,13 @@ public final class BukkitUtil {
 				continue;
 			}
 			if (name.equalsIgnoreCase(playerName)) {
-				if (p != null) {
+				if (p == null) {
+					p = offlinePlayer;
+				} else if (p.getUniqueId() != null && offlinePlayer.getUniqueId() != null
+						&& !p.getUniqueId().equals(offlinePlayer.getUniqueId())) {
 					throw new CommandException("Found multiple players named \"" + playerName + "\". Try using a UUID instead.");
 				}
-				p = offlinePlayer;
+				// else: same player appears multiple times (Paper 26.4) -> keep the first match
 			}
 		}
 		if (p == null || !p.hasPlayedBefore()) {
