@@ -13,7 +13,13 @@ public final class BukkitUtil {
 		OfflinePlayer p = null;
 		OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
 		for (OfflinePlayer offlinePlayer : offlinePlayers) {
-			if (offlinePlayer.getName().toLowerCase() == playerName.toLowerCase()) {
+			// In newer Paper versions (e.g. 26.4), getName() can return null
+			// for OfflinePlayer entries whose name could not be resolved.
+			String name = offlinePlayer.getName();
+			if (name == null) {
+				continue;
+			}
+			if (name.equalsIgnoreCase(playerName)) {
 				if (p != null) {
 					throw new CommandException("Found multiple players named \"" + playerName + "\". Try using a UUID instead.");
 				}
@@ -21,11 +27,12 @@ public final class BukkitUtil {
 			}
 		}
 		if (p == null || !p.hasPlayedBefore()) {
+			// The name was not found; try to interpret the given string as a UUID.
 			try {
 				UUID uuid = UUID.fromString(playerName);
 				p = Bukkit.getOfflinePlayer(uuid);
 			} catch (IllegalArgumentException e) {
-				throw new CommandException("Invalid UUID format \""+playerName+"\"");
+				throw new CommandException("Player \""+playerName+"\" does not exist.");
 			}
 		}
 		if (p == null || !p.hasPlayedBefore()) {
